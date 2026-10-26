@@ -1,0 +1,12 @@
+node_modules/
+dist*
+dist-optimized/
+.DS_Store
+*.log
+photos/.cache/
+# 私人原片默认不要误提交到 Git；本地文件不会受影响。
+photos/originals/*
+# 生成文件随时可以通过 npm run photos:sync 重建。
+public/photos/generated/*
+public/photo-data/*
+src/assets/photos/*
