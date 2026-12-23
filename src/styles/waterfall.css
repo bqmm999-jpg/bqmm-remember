@@ -1,0 +1,229 @@
+/* 只包含新增「展示模式切换 / 按月瀑布流」样式，原日记样式不受影响。 */
+.gallery-overview__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 15px;
+}
+
+.gallery-overview__actions p {
+  margin: 0;
+}
+
+.gallery-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid rgba(100, 79, 70, 0.12);
+  border-radius: 15px;
+  background: rgba(255, 253, 249, 0.8);
+  box-shadow: 0 8px 22px rgba(88, 66, 57, 0.05);
+}
+
+.gallery-mode-toggle__button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .22s ease, color .22s ease, box-shadow .22s ease;
+}
+
+.gallery-mode-toggle__button:hover:not(.is-active) {
+  background: rgba(201, 119, 114, .075);
+}
+
+.gallery-mode-toggle__button.is-active {
+  color: #fffdf9;
+  background: var(--rose-dark);
+  box-shadow: 0 6px 16px rgba(168, 93, 89, .21);
+}
+
+.gallery-mode-toggle__button svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex: none;
+}
+
+.waterfall-month {
+  min-width: 0;
+  contain: layout style;
+}
+
+.waterfall-month.is-placeholder {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.waterfall-month .month-heading {
+  margin-bottom: 30px;
+}
+
+.waterfall-grid {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.waterfall-column {
+  min-width: 0;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.waterfall-photo-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 13px;
+  background: var(--paper);
+  box-shadow: 0 9px 27px rgba(88, 66, 57, .10);
+  overflow: hidden;
+  text-align: left;
+  cursor: zoom-in;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.waterfall-photo-card:hover {
+  position: relative;
+  z-index: 1;
+  transform: translateY(-4px);
+  box-shadow: 0 17px 36px rgba(88, 66, 57, .18);
+}
+
+.waterfall-photo-card__image {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: #e9dfd7;
+}
+
+.waterfall-photo-card__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s cubic-bezier(.2,.75,.25,1);
+}
+
+.waterfall-photo-card:hover img {
+  transform: scale(1.04);
+}
+
+.waterfall-photo-card__date {
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgba(47, 38, 34, .45);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  backdrop-filter: blur(9px);
+}
+
+.waterfall-photo-card__expand {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(47, 38, 34, .50);
+  color: #fff;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .22s ease, transform .22s ease;
+}
+
+.waterfall-photo-card:hover .waterfall-photo-card__expand {
+  opacity: 1;
+  transform: none;
+}
+
+.waterfall-photo-card__caption {
+  min-height: 50px;
+  display: -webkit-box;
+  padding: 12px 13px;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (max-width: 700px) {
+  .gallery-overview__actions {
+    width: 100%;
+    align-items: flex-start;
+    gap: 13px;
+  }
+
+  .gallery-mode-toggle {
+    width: 100%;
+  }
+
+  .gallery-mode-toggle__button {
+    flex: 1 1 0;
+    padding-inline: 8px;
+  }
+
+  .waterfall-month-list {
+    gap: 52px;
+  }
+
+  .waterfall-month .month-heading {
+    margin-bottom: 20px;
+  }
+
+  .waterfall-grid,
+  .waterfall-column {
+    gap: 10px;
+  }
+
+  .waterfall-photo-card {
+    border-radius: 9px;
+  }
+
+  .waterfall-photo-card__date {
+    left: 7px;
+    top: 7px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+
+  .waterfall-photo-card__caption {
+    min-height: 42px;
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+
+  .waterfall-photo-card__expand {
+    display: none;
+  }
+}

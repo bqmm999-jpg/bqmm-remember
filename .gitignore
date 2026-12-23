@@ -1,6 +1,7 @@
 node_modules/
 dist*
 dist-optimized/
+src.bak/
 .DS_Store
 *.log
 photos/.cache/
@@ -8,5 +9,5 @@ photos/.cache/
 photos/originals/*
 # 生成文件随时可以通过 npm run photos:sync 重建。
 public/photos/generated/*
-public/photo-data/*
+public/*
 src/assets/photos/*

@@ -1,87 +1,39 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref } from 'vue'
+import { defineAsyncComponent, ref } from 'vue'
 import AppHeader from './components/AppHeader.vue'
 import BackTop from './components/BackTop.vue'
+import GalleryModeToggle from './components/GalleryModeToggle.vue'
 import MemoryFilter from './components/MemoryFilter.vue'
 import MonthSection from './components/MonthSection.vue'
 import PhotoLightbox from './components/PhotoLightbox.vue'
+import VirtualWaterfallMonth from './components/VirtualWaterfallMonth.vue'
+import { useGalleryData } from './hooks/useGalleryData'
+import { useGalleryMode } from './hooks/useGalleryMode'
 import { memories } from './data/memories'
-import type { GalleryPhoto, MemoryDay } from './types/memory'
 
 const isDev = import.meta.env.DEV
 const PhotoManager = isDev ? defineAsyncComponent(() => import('./components/PhotoManager.vue')) : null
 
-const selectedYear = ref('')
-const selectedMonth = ref('')
-const selectedDay = ref('')
-const sortOrder = ref<'desc' | 'asc'>('desc')
+const {
+  selectedYear,
+  selectedMonth,
+  selectedDay,
+  sortOrder,
+  years,
+  filteredMemories,
+  groupedByMonth,
+  allPhotos,
+  totalPhotoCount,
+  totalMonthCount,
+  filterLabel,
+  clearFilter,
+} = useGalleryData(memories)
+
+const { galleryMode } = useGalleryMode()
 const activePhotoId = ref<string | null>(null)
 const showManager = ref(false)
 
-const sortedMemories = computed(() =>
-  [...memories].sort((a, b) =>
-    sortOrder.value === 'desc' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date),
-  ),
-)
-
-const years = computed(() =>
-  [...new Set(memories.map((item) => Number(item.date.slice(0, 4))))].sort((a, b) => b - a),
-)
-
-const filteredMemories = computed(() => {
-  return sortedMemories.value.filter((item) => {
-    const [year, month, day] = item.date.split('-')
-    if (selectedYear.value && year !== selectedYear.value) return false
-    if (selectedMonth.value && month !== selectedMonth.value) return false
-    if (selectedDay.value && day !== selectedDay.value) return false
-    return true
-  })
-})
-
-const groupedByMonth = computed(() => {
-  const groups = new Map<string, MemoryDay[]>()
-
-  filteredMemories.value.forEach((item) => {
-    const monthKey = item.date.slice(0, 7)
-    const existing = groups.get(monthKey) ?? []
-    existing.push(item)
-    groups.set(monthKey, existing)
-  })
-
-  return [...groups.entries()].map(([monthKey, days]) => ({ monthKey, days }))
-})
-
-const allPhotos = computed<GalleryPhoto[]>(() =>
-  filteredMemories.value.flatMap((day) =>
-    day.photos.map((photo) => ({
-      ...photo,
-      date: day.date,
-      dayTitle: day.title,
-      dayDescription: day.description,
-    })),
-  ),
-)
-
-const totalPhotoCount = computed(() =>
-  memories.reduce((sum, day) => sum + day.photos.length, 0),
-)
-
-const totalMonthCount = computed(() => new Set(memories.map((item) => item.date.slice(0, 7))).size)
-
-const filterLabel = computed(() => {
-  if (!selectedYear.value) return '全部回忆'
-  if (!selectedMonth.value) return `${selectedYear.value} 年`
-  if (!selectedDay.value) return `${selectedYear.value} 年 ${Number(selectedMonth.value)} 月`
-  return `${selectedYear.value} 年 ${Number(selectedMonth.value)} 月 ${Number(selectedDay.value)} 日`
-})
-
-const clearFilter = () => {
-  selectedYear.value = ''
-  selectedMonth.value = ''
-  selectedDay.value = ''
-}
-
-const openPhoto = (photoId: string) => {
+function openPhoto(photoId: string) {
   activePhotoId.value = photoId
 }
 </script>
@@ -116,13 +68,21 @@ const openPhoto = (photoId: string) => {
             <span class="section-kicker">OUR MEMORIES</span>
             <h2>{{ filterLabel }}</h2>
           </div>
-          <p>
-            共找到 <strong>{{ filteredMemories.length }}</strong> 个日子，
-            <strong>{{ allPhotos.length }}</strong> 张照片
-          </p>
+          <div class="gallery-overview__actions">
+            <p>
+              共找到 <strong>{{ filteredMemories.length }}</strong> 个日子，
+              <strong>{{ allPhotos.length }}</strong> 张照片
+            </p>
+            <GalleryModeToggle v-model="galleryMode" />
+          </div>
         </div>
 
-        <TransitionGroup name="month-list" tag="div" class="month-list">
+        <TransitionGroup
+          v-if="galleryMode === 'timeline'"
+          name="month-list"
+          tag="div"
+          class="month-list"
+        >
           <MonthSection
             v-for="group in groupedByMonth"
             :key="group.monthKey"
@@ -131,6 +91,16 @@ const openPhoto = (photoId: string) => {
             @open="openPhoto"
           />
         </TransitionGroup>
+
+        <div v-else class="month-list waterfall-month-list">
+          <VirtualWaterfallMonth
+            v-for="group in groupedByMonth"
+            :key="group.monthKey"
+            :month-key="group.monthKey"
+            :photos="group.photos"
+            @open="openPhoto"
+          />
+        </div>
 
         <Transition name="empty-fade">
           <section v-if="!filteredMemories.length" class="empty-memory">
